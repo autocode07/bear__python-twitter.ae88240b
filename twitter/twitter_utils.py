@@ -162,11 +162,6 @@ def calc_expected_status_length(status, short_url_length=23):
 
     """
     status_length = 0
-    for word in re.split(r'\s', status):
-        if is_url(word):
-            status_length += short_url_length
-        else:
-            status_length += len(word)
     status_length += len(re.findall(r'\s', status))
     return status_length
 
