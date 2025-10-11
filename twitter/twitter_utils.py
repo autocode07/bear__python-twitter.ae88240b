@@ -237,6 +237,9 @@ def parse_media_file(passed_media):
         pass
 
     media_type = mimetypes.guess_type(os.path.basename(filename))[0]
+    # The .srt extension is not recognised by the mimetypes module.
+    if os.path.basename(filename).endswith('.srt'):
+        media_type = 'text/srt'
     if media_type is not None:
         if media_type in img_formats and file_size > 5 * 1048576:
             raise TwitterError({'message': 'Images must be less than 5MB.'})
