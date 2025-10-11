@@ -206,8 +206,7 @@ def parse_media_file(passed_media):
                    'image/gif',
                    'image/bmp',
                    'image/webp']
-    video_formats = ['video/mp4',
-                     'video/quicktime']
+    video_formats = ['video/mp4']
 
     # If passed_media is a string, check if it points to a URL, otherwise,
     # it should point to local file. Create a reference to a file obj for
