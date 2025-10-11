@@ -1,9 +1,7 @@
 #!/usr/bin/env python
-import errno
+from hashlib import md5
 import os
 import tempfile
-
-from hashlib import md5
 
 
 class _FileCacheError(Exception):
