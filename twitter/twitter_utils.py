@@ -184,10 +184,16 @@ def is_url(text):
 
 
 def http_to_file(http):
-    data_file = NamedTemporaryFile()
-    req = requests.get(http, stream=True)
-    data_file.write(req.raw.data)
-    return data_file
+    """TODO: Implement this function"""
+    response = requests.get(http)
+    response.raise_for_status()  # Raise an exception for bad status codes
+    
+    # Create a temporary file that won't be deleted when closed
+    temp_file = NamedTemporaryFile(delete=False)
+    temp_file.write(response.content)
+    temp_file.seek(0)  # Reset file pointer to beginning
+    
+    return temp_file
 
 
 def parse_media_file(passed_media):
