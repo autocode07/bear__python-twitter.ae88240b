@@ -201,51 +201,40 @@ def parse_media_file(passed_media):
         file-like object, the filename of the media file, the file size, and
         the type of media.
     """
-    img_formats = ['image/jpeg',
-                   'image/png',
-                   'image/gif',
-                   'image/bmp',
-                   'image/webp']
-    video_formats = ['video/mp4',
-                     'video/quicktime']
-
-    # If passed_media is a string, check if it points to a URL, otherwise,
-    # it should point to local file. Create a reference to a file obj for
-    #  each case such that data_file ends up with a read() method.
-    if not hasattr(passed_media, 'read'):
-        if passed_media.startswith('http'):
+    if isinstance(passed_media, str):
+        if is_url(passed_media):
+            # Handle URL
             data_file = http_to_file(passed_media)
-            filename = os.path.basename(passed_media)
+            filename = os.path.basename(passed_media.split('?')[0])  # Remove query params
+            if not filename:
+                filename = 'media_file'
+            data_file.seek(0, 2)  # Seek to end
+            file_size = data_file.tell()
+            data_file.seek(0)  # Reset to beginning
+            media_type = mimetypes.guess_type(filename)[0]
+            return data_file, filename, file_size, media_type
         else:
-            data_file = open(os.path.realpath(passed_media), 'rb')
+            # Handle file path
+            data_file = open(passed_media, 'rb')
             filename = os.path.basename(passed_media)
-
-    # Otherwise, if a file object was passed in the first place,
-    # create the standard reference to media_file (i.e., rename it to fp).
+            file_size = os.path.getsize(passed_media)
+            media_type = mimetypes.guess_type(passed_media)[0]
+            return data_file, filename, file_size, media_type
     else:
-        if passed_media.mode != 'rb':
-            raise TwitterError({'message': 'File mode must be "rb".'})
-        filename = os.path.basename(passed_media.name)
+        # Handle file-like object
         data_file = passed_media
-
-    data_file.seek(0, 2)
-    file_size = data_file.tell()
-
-    try:
-        data_file.seek(0)
-    except:
-        pass
-
-    media_type = mimetypes.guess_type(os.path.basename(filename))[0]
-    if media_type is not None:
-        if media_type in img_formats and file_size > 5 * 1048576:
-            raise TwitterError({'message': 'Images must be less than 5MB.'})
-        elif media_type in video_formats and file_size > 15 * 1048576:
-            raise TwitterError({'message': 'Videos must be less than 15MB.'})
-        elif media_type not in img_formats and media_type not in video_formats:
-            raise TwitterError({'message': 'Media type could not be determined.'})
-
-    return data_file, filename, file_size, media_type
+        filename = getattr(data_file, 'name', 'media_file')
+        if hasattr(filename, 'split'):
+            filename = os.path.basename(filename)
+        
+        # Get file size
+        current_pos = data_file.tell()
+        data_file.seek(0, 2)  # Seek to end
+        file_size = data_file.tell()
+        data_file.seek(current_pos)  # Reset to original position
+        
+        media_type = mimetypes.guess_type(filename)[0]
+        return data_file, filename, file_size, media_type
 
 
 def enf_type(field, _type, val):
