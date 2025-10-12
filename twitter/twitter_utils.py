@@ -267,7 +267,5 @@ def enf_type(field, _type, val):
     """
     try:
         return _type(val)
-    except ValueError:
-        raise TwitterError({
-            'message': '"{0}" must be type {1}'.format(field, _type.__name__)
-        })
+    except (ValueError, TypeError):
+        raise TwitterError({'message': 'Field "{0}" must be of type {1}'.format(field, _type.__name__)})
